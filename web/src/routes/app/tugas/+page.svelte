@@ -149,6 +149,9 @@
 			background 0.2s,
 			color 0.2s;
 	}
+	.filter:not(.on):hover {
+		background: var(--chip);
+	}
 	.filter.on {
 		background: var(--ink);
 		color: var(--on-ink);
@@ -169,6 +172,8 @@
 		background: var(--mint);
 	}
 	.section {
+		/* Batalkan padding .section landing dari app.css global. */
+		padding: 0;
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
@@ -237,5 +242,10 @@
 		font-size: 15px;
 		line-height: 1.5;
 		color: var(--secondary);
+	}
+	@media (max-width: 640px) {
+		.page {
+			padding: 20px 16px 40px;
+		}
 	}
 </style>

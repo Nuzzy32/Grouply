@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import Icon from '#lib/Icon.svelte';
 	import { userName } from '../derive.ts';
 	import { dueLabel, initials, isOverdue, STATUS, tint } from '../format.ts';
@@ -31,6 +32,7 @@
 
 	// Lampiran per submission, dengan tautan bertanda tangan 10 menit dari Storage privat.
 	// ponytail: tautan kedaluwarsa bila drawer dibiarkan terbuka > 10 menit; buka ulang drawer.
+	let filesError = $state(false);
 	let files = $state<Record<string, (SubmissionFile & { url?: string })[]>>({});
 	$effect(() => {
 		const id = taskID;
@@ -38,7 +40,10 @@
 		if (!snap.submissionFilesAvailable || !count) return;
 		let stale = false;
 		(async () => {
-			const { data } = await supabase.from('submissions').select('id,files').eq('task_id', id);
+			const { data, error: failed } = await supabase.from('submissions').select('id,files').eq('task_id', id);
+			if (stale) return;
+			filesError = !!failed;
+			if (failed) return;
 			const rows = (data ?? []) as { id: string; files: SubmissionFile[] }[];
 			const paths = rows.flatMap((r) => r.files.map((f) => f.path));
 			const signed = paths.length ? (await supabase.storage.from('submission-files').createSignedUrls(paths, 600)).data ?? [] : [];
@@ -156,20 +161,33 @@
 	$effect(() => {
 		closeButton?.focus();
 	});
+	// Fokus kembali ke pembuka drawer; tick menunggu `inert` di shell dilepas lebih dulu.
+	const opener = document.activeElement as HTMLElement | null;
+	$effect(() => () => void tick().then(() => opener?.focus()));
 </script>
 
 {#snippet attachments(id: string)}
 	{#each files[id] ?? [] as f (f.path)}
-		<a class="link" href={f.url} target="_blank" rel="noopener noreferrer" aria-label="Buka {f.name}">
-			<Icon name={f.type.startsWith('image/') ? 'image' : 'description'} size={18} /><span>{f.name}</span><small class="size">{size(f.size)}</small><Icon name="open_in_new" size={17} />
-		</a>
+		{#if f.url}
+			<a class="link" href={f.url} target="_blank" rel="noopener noreferrer" aria-label="Buka {f.name}">
+				<Icon name={f.type.startsWith('image/') ? 'image' : 'description'} size={18} /><span>{f.name}</span><small class="size">{size(f.size)}</small><Icon name="open_in_new" size={17} />
+			</a>
+		{:else}
+			<div class="link">
+				<Icon name={f.type.startsWith('image/') ? 'image' : 'description'} size={18} /><span>{f.name}</span><small class="size">Tidak bisa dibuka</small>
+			</div>
+		{/if}
 	{/each}
+{/snippet}
+
+{#snippet filesNotice()}
+	{#if filesError}<div class="notice error" role="alert">Lampiran gagal dimuat. Tutup lalu buka lagi tugas ini.</div>{/if}
 {/snippet}
 
 <svelte:window
 	onkeydown={(e) => {
 		// Esc menutup drawer kecuali ada dialog atau menu yang sedang terbuka di atasnya.
-		if (e.key === 'Escape' && !modal && !document.querySelector('dialog[open], [role=menu]')) closeTask();
+		if (e.key === 'Escape' && !modal && !document.querySelector('dialog[open], .menu')) closeTask();
 	}}
 />
 
@@ -240,6 +258,7 @@
 				</div>
 			{:else if tab === 'submission'}
 				<div class="stack">
+					{@render filesNotice()}
 					{#each [...subs].reverse() as s (s.id)}
 						{@const awaiting = !s.decision && s.revision === subs.length && task.status === 'in_review'}
 						{@const chip = s.decision === 'approved' ? ['Disetujui', 'var(--mint)', 'check_circle'] : s.decision ? ['Perlu revisi', 'var(--coral)', 'undo'] : [awaiting ? 'Menunggu review' : 'Terkirim', 'var(--lavender)', 'visibility']}
@@ -335,6 +354,7 @@
 				<a class="link" href={l} target="_blank" rel="noopener noreferrer"><Icon name="link" size={18} /><span>{l.replace('https://', '')}</span><Icon name="open_in_new" size={17} /></a>
 			{/each}
 			{@render attachments(last.id)}
+			{@render filesNotice()}
 		</div>
 		{#if error}<div class="notice error" role="alert">{error}</div>{/if}
 		{#if !changes}
@@ -384,6 +404,12 @@
 		flex-direction: column;
 		animation: slide 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
 	}
+	@media (max-width: 640px) {
+		.drawer {
+			max-width: 100%;
+			border-left: none;
+		}
+	}
 	@keyframes slide {
 		from {
 			transform: translateX(40px);
@@ -429,6 +455,10 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		transition: background 0.15s;
+	}
+	.close:hover {
+		background: var(--border);
 	}
 	h2 {
 		margin: 0;
@@ -474,6 +504,9 @@
 		font-size: 14px;
 		font-weight: 600;
 		transition: background 0.15s;
+	}
+	.tabs button:not(.on):hover {
+		background: var(--border);
 	}
 	.tabs .on {
 		background: light-dark(var(--surface), #3b3f43);
@@ -667,7 +700,7 @@
 		font-weight: 500;
 		transition: background 0.15s;
 	}
-	.link:hover {
+	a.link:hover {
 		background: var(--border);
 	}
 	.link .size {
@@ -763,7 +796,11 @@
 		gap: 8px;
 		font-size: 16px;
 		font-weight: 600;
+		transition: opacity 0.15s;
 		animation: up 0.2s ease both;
+	}
+	.cta:hover:not(:disabled) {
+		opacity: 0.88;
 	}
 	.cta:active {
 		transform: scale(0.99);
@@ -822,6 +859,9 @@
 		gap: 8px;
 		color: var(--secondary);
 	}
+	.link-field:focus-within {
+		box-shadow: inset 0 0 0 2px var(--ink);
+	}
 	.link-field input {
 		flex: 1;
 		min-width: 0;
@@ -829,7 +869,7 @@
 		outline: none;
 		background: none;
 		font: inherit;
-		font-size: 15px;
+		font-size: 16px;
 		font-weight: 500;
 		color: var(--ink);
 	}

@@ -69,6 +69,8 @@ body {
 	color: var(--ink);
 	font-family: var(--font);
 	-webkit-font-smoothing: antialiased;
+	/* Nama tanpa spasi tidak menembus kartu. */
+	overflow-wrap: break-word;
 }
 
 a {

@@ -20,13 +20,14 @@
 	background: var(--surface);
 	box-shadow: inset 0 0 0 1px var(--border);
 	font: inherit;
-	font-size: 15px;
+	/* 16px: di bawah ini Safari iPhone memperbesar halaman saat field disentuh. */
+	font-size: 16px;
 	font-weight: 500;
 	color: var(--ink);
 	transition: box-shadow 0.15s;
 }
 .input::placeholder {
-	color: var(--placeholder);
+	color: var(--secondary);
 }
 .input:focus {
 	outline: none;
@@ -52,7 +53,11 @@ textarea.input {
 	font-weight: 600;
 	transition:
 		opacity 0.15s,
-		background 0.15s;
+		background 0.15s,
+		transform 0.12s;
+}
+.btn:active:not(:disabled) {
+	transform: scale(0.98);
 }
 .btn:disabled {
 	opacity: 0.5;

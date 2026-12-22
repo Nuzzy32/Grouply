@@ -15,6 +15,8 @@ class Store {
 	busy = $state(false);
 	/** Gagal memuat snapshot setelah masuk. */
 	error = $state('');
+	/** Pesan sekali tampil di /masuk setelah sesi ditutup. */
+	notice = '';
 
 	#channel: RealtimeChannel | null = null;
 	#timer: ReturnType<typeof setTimeout> | undefined;
@@ -176,6 +178,7 @@ class Store {
 		} finally {
 			this.busy = false;
 		}
+		this.notice = 'Akun dihapus.';
 		this.#disconnect();
 		await supabase.auth.signOut({ scope: 'local' });
 	}
@@ -196,7 +199,7 @@ type HeaderAction = { label: string; icon: string; run: () => void; locked?: str
 /** Breadcrumb dan tombol aksi di header aplikasi; diisi oleh tiap halaman. */
 export const header = $state({ crumbs: [] as { label: string; href?: string }[], action: null as HeaderAction | null });
 
-/** Toast di bawah layar (2,8 detik), seperti desain Grouply Web. */
+/** Toast di bawah layar (2,8 detik, galat 6 detik), seperti desain Grouply Web. */
 export const toast = $state({ text: '', kind: 'ok' as 'ok' | 'err' | 'info', id: 0 });
 export function flash(text: string, kind: typeof toast.kind = 'ok') {
 	toast.text = text;

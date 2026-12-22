@@ -155,4 +155,24 @@
 	.dim {
 		opacity: 0.35;
 	}
+	/* HP dan tablet kecil: judul dan proyek satu baris penuh, status dan deadline di bawahnya. */
+	@media (max-width: 899px) {
+		.th,
+		.right {
+			display: none;
+		}
+		button.tr {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px 12px;
+			padding: 12px;
+		}
+		.title,
+		.muted {
+			flex: 0 0 100%;
+		}
+		.title b {
+			white-space: normal;
+		}
+	}
 </style>

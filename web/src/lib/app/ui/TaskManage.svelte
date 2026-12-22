@@ -175,7 +175,7 @@
 			</div>
 			<div class="field">
 				<span>Reviewer <em>*</em></span>
-				<div class="people">
+				<div class="people" role="group" aria-label="Reviewer">
 					{#each group.memberIDs.filter((id) => id !== task.assigneeID) as id (id)}
 						{@render person(id, reviewer === id, false, () => (reviewer = id))}
 					{/each}
@@ -196,7 +196,7 @@
 	</Modal>
 {:else if modal === 'reassign'}
 	<Modal title="Alihkan pelaksana" sub={task.title} width={560} busy={store.busy} onclose={() => (modal = null)}>
-		<div class="list">
+		<div class="list" role="group" aria-label="Pelaksana baru">
 			{#each group.memberIDs as id (id)}
 				{@render person(id, assignee === id, id === task.assigneeID, () => (assignee = id), roleLabel(id))}
 			{/each}
@@ -205,7 +205,7 @@
 			<div class="field">
 				<span>Pilih reviewer baru</span>
 				<p class="hint">{name(task.reviewerID)} saat ini reviewer tugas ini. Pilih reviewer lain supaya pelaksana dan reviewer tetap berbeda.</p>
-				<div class="people">
+				<div class="people" role="group" aria-label="Reviewer baru">
 					{#each group.memberIDs.filter((id) => id !== assignee) as id (id)}
 						{@render person(id, newReviewer === id, false, () => (newReviewer = id))}
 					{/each}
@@ -275,6 +275,9 @@
 		border-radius: 16px;
 		border-color: var(--border);
 		background: var(--surface);
+	}
+	.person:not(.on):not(:disabled):hover {
+		background: var(--chip);
 	}
 	.person.on,
 	.list .person.on {

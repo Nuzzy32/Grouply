@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Icon from '#lib/Icon.svelte';
-	import { reducedMotion, reveal } from '#lib/reveal.ts';
+	import { reducedMotion } from '#lib/reveal.ts';
 	import Gupy from '#lib/gupy/Gupy.svelte';
 	import AppFrame from './AppFrame.svelte';
 	import { SIGN_IN_URL, SIGN_UP_URL } from './links';
@@ -35,14 +35,14 @@
 
 <!-- Parallax dekoratif, bukan kontrol. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<section id="top" use:reveal onmousemove={move} onmouseleave={leave}>
+<section id="top" onmousemove={move} onmouseleave={leave}>
 	<div class="blobs" aria-hidden="true">
 		<span class="blob" style="left:4%;top:60px;width:420px;height:420px;max-width:60%;background:var(--lavender);opacity:.6"></span>
 		<span class="blob" style="right:4%;top:0;width:380px;height:380px;max-width:55%;background:var(--mint);opacity:.7"></span>
 		<span class="blob" style="left:40%;top:260px;width:300px;height:300px;max-width:40%;background:var(--butter);opacity:.55"></span>
 	</div>
 
-	<div class="intro rv" style="--t:.9s">
+	<div class="intro">
 		<a class="badge" href="#demo">
 			<span class="chip" style="height:28px;padding:0 10px;font-size:12px;font-weight:700;background:var(--mint)">Baru</span>
 			GROUPLY sekarang bisa dibuka di laptop<Icon name="arrow_forward" size={18} />
@@ -186,6 +186,8 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 22px;
+		/* CSS saja, tanpa kelas reveal: hero harus terlihat walau JavaScript belum (atau gagal) dimuat. */
+		animation: up 0.9s var(--ease-out) both;
 	}
 	.badge {
 		min-height: 38px;
@@ -288,16 +290,14 @@
 		max-width: 1140px;
 		margin: 64px auto 0;
 	}
-	:global(.js) .tilt {
-		opacity: 0;
-		transform: perspective(1600px) rotateX(14deg) translateY(40px);
-		transition:
-			opacity 1.1s ease 0.15s,
-			transform 1.1s var(--ease-out) 0.15s;
+	.tilt {
+		animation: tilt 1.1s var(--ease-out) 0.15s both;
 	}
-	:global(.js) section:global(.seen) .tilt {
-		opacity: 1;
-		transform: perspective(1600px) rotateX(0deg);
+	@keyframes tilt {
+		from {
+			opacity: 0;
+			transform: perspective(1600px) rotateX(14deg) translateY(40px);
+		}
 	}
 
 	.project {

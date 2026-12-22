@@ -97,7 +97,7 @@
 						</span>
 						<a class="chat" href="/app/chat/{g.id}">
 							<Icon name="chat_bubble" size={17} />Chat
-							{#if unread}<i aria-label="{unread} pesan belum dibaca"></i>{/if}
+							{#if unread}<i role="img" aria-label="{unread} pesan belum dibaca"></i>{/if}
 						</a>
 					</div>
 				</div>
@@ -185,7 +185,7 @@
 	}
 	.grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
 		gap: 16px;
 	}
 	.card {
@@ -334,6 +334,11 @@
 	}
 	.mono {
 		font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-		font-size: 14px;
+		font-size: 16px;
+	}
+	@media (max-width: 640px) {
+		.page {
+			padding: 20px 16px 40px;
+		}
 	}
 </style>

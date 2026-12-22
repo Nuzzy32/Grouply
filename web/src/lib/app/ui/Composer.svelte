@@ -49,6 +49,9 @@
 		background: var(--surface);
 		box-shadow: inset 0 0 0 1px var(--border);
 	}
+	.composer:has(textarea:focus) {
+		box-shadow: inset 0 0 0 2px var(--ink);
+	}
 	textarea {
 		flex: 1;
 		min-width: 0;
@@ -59,13 +62,13 @@
 		outline: none;
 		background: none;
 		font: inherit;
-		font-size: 15px;
+		font-size: 16px;
 		line-height: 1.4;
 		color: var(--ink);
 		resize: none;
 	}
 	textarea::placeholder {
-		color: var(--placeholder);
+		color: var(--secondary);
 	}
 	.send {
 		flex: none;
@@ -78,10 +81,15 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		transition: background 0.15s;
+		transition:
+			background 0.15s,
+			opacity 0.15s;
 	}
 	.send.ready {
 		background: var(--ink);
 		color: var(--on-ink);
+	}
+	.send.ready:hover {
+		opacity: 0.88;
 	}
 </style>

@@ -23,7 +23,10 @@
 	let dialog: HTMLDialogElement;
 	// <dialog> bawaan: fokus terkunci di dalam, Esc menutup, latar tidak bisa diklik.
 	$effect(() => {
+		const opener = document.activeElement as HTMLElement | null;
 		dialog.showModal();
+		// Elemennya langsung dilepas (tanpa close()), jadi fokus dikembalikan sendiri ke tombol pembuka.
+		return () => opener?.focus();
 	});
 	const close = () => !busy && onclose();
 </script>
@@ -108,6 +111,10 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		transition: background 0.15s;
+	}
+	.x:hover {
+		background: var(--border);
 	}
 	.foot {
 		display: flex;

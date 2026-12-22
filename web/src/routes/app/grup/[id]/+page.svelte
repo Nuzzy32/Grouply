@@ -398,7 +398,7 @@
 		{:else if error}
 			<div class="notice error" role="alert">{error}</div>
 		{:else}
-			<div class="loading"><span class="spin" aria-label="Membuat kode"></span></div>
+			<div class="loading"><span class="spin" role="status" aria-label="Membuat kode"></span></div>
 		{/if}
 	</Modal>
 {/if}
@@ -481,8 +481,9 @@
 		font-size: 14px;
 	}
 	.hero-actions {
-		flex: none;
+		flex: 0 1 auto;
 		display: flex;
+		flex-wrap: wrap;
 		gap: 8px;
 	}
 	.settings {
@@ -499,6 +500,7 @@
 		background: var(--border);
 	}
 	.leave {
+		min-height: 44px;
 		align-self: flex-start;
 		margin-top: 6px;
 		display: flex;
@@ -511,6 +513,11 @@
 		flex-direction: column;
 		gap: 6px;
 	}
+	.invite-status .chip {
+		height: 26px;
+		padding: 0 10px;
+		font-size: 12px;
+	}
 	.invite-status small {
 		font-size: 13px;
 		color: var(--secondary);
@@ -520,6 +527,7 @@
 		opacity: 0.5;
 	}
 	.revoke {
+		min-height: 44px;
 		align-self: flex-start;
 		color: var(--danger);
 	}
@@ -571,13 +579,16 @@
 			background 0.2s,
 			color 0.2s;
 	}
+	.filter:not(.on):hover {
+		background: var(--chip);
+	}
 	.filter.on {
 		background: var(--ink);
 		color: var(--on-ink);
 	}
 	.projects {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
 		gap: 16px;
 	}
 	.project {
@@ -812,5 +823,10 @@
 		display: grid;
 		place-items: center;
 		padding: 24px;
+	}
+	@media (max-width: 640px) {
+		.page {
+			padding: 20px 16px 40px;
+		}
 	}
 </style>

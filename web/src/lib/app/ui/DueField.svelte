@@ -52,6 +52,9 @@
 			background 0.15s,
 			color 0.15s;
 	}
+	.quick:not(.on):hover {
+		background: var(--chip);
+	}
 	.quick.on {
 		background: var(--ink);
 		color: var(--on-ink);
@@ -67,6 +70,9 @@
 		align-items: center;
 		gap: 8px;
 	}
+	.date:focus-within {
+		box-shadow: inset 0 0 0 2px var(--ink);
+	}
 	.date input {
 		flex: 1;
 		min-width: 0;
@@ -74,7 +80,7 @@
 		outline: none;
 		background: none;
 		font: inherit;
-		font-size: 15px;
+		font-size: 16px;
 		color: var(--ink);
 	}
 	small {

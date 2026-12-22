@@ -72,6 +72,13 @@
 		return () => clearTimeout(t);
 	});
 
+	// Di HP papan lebih lebar dari layar: ikuti kartu yang berpindah (hanya papannya, bukan halaman).
+	let scroller: HTMLElement;
+	$effect(() => {
+		const w = ((scroller.firstElementChild as HTMLElement).clientWidth - 40) / 5;
+		scroller.scrollTo({ left: cur.col * (w + 10) - (scroller.clientWidth - w) / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
+	});
+
 	function go(i: number) {
 		step = i;
 		playing = false;
@@ -126,7 +133,7 @@
 		</div>
 
 		<div class="stage">
-			<div class="scroll">
+			<div class="scroll" bind:this={scroller}>
 				<div class="board-wrap">
 					<div class="board">
 						{#each COLS as [key, label], i (key)}
@@ -188,7 +195,7 @@
 			<div class="line"><span style:width="{(step / LAST) * 100}%"></span></div>
 			<div class="dots">
 				{#each STEPS as s, i (i)}
-					<button class="step" class:reached={i <= step} class:on={i === step} aria-current={i === step ? 'step' : undefined} onclick={() => go(i)}>
+					<button class="step" class:reached={i <= step} class:on={i === step} aria-current={i === step ? 'step' : undefined} aria-label="{i + 1}. {s.label}" onclick={() => go(i)}>
 						<span class="n">{i + 1}</span>
 						<span class="step-label">{s.label}</span>
 					</button>
@@ -592,5 +599,14 @@
 	}
 	.on .step-label {
 		font-weight: 700;
+	}
+	/* Enam label tidak muat di HP; nama langkah aktif sudah tampil di atas papan. */
+	@media (max-width: 640px) {
+		.step {
+			min-height: 44px;
+		}
+		.step-label {
+			display: none;
+		}
 	}
 </style>
