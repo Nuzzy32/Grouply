@@ -35,7 +35,10 @@
 
 	let dialog: HTMLDialogElement;
 	$effect(() => {
+		const opener = document.activeElement as HTMLElement | null;
 		dialog.showModal();
+		// Elemennya langsung dilepas (tanpa close()), jadi fokus dikembalikan sendiri ke tombol pembuka.
+		return () => opener?.focus();
 	});
 </script>
 
@@ -138,6 +141,9 @@
 		align-items: center;
 		gap: 10px;
 		color: var(--secondary);
+	}
+	.bar:focus-within {
+		border-bottom-color: var(--ink);
 	}
 	.bar input {
 		flex: 1;

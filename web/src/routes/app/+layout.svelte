@@ -21,6 +21,7 @@
 	let width = $state(1440);
 	const compact = $derived(width < 1100);
 	let menu = $state(false);
+	let account = $state<HTMLElement>();
 	let searching = $state(false);
 	const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 	let signOutError = $state('');
@@ -42,7 +43,7 @@
 	$effect(() => {
 		if (!toast.id) return;
 		toastVisible = true;
-		const t = setTimeout(() => (toastVisible = false), 2800);
+		const t = setTimeout(() => (toastVisible = false), toast.kind === 'err' ? 6000 : 2800);
 		return () => clearTimeout(t);
 	});
 
@@ -58,6 +59,7 @@
 
 <svelte:window
 	bind:innerWidth={width}
+	onclick={(e) => menu && !account?.contains(e.target as Node) && (menu = false)}
 	onkeydown={(e) => {
 		if (e.key === 'Escape') menu = false;
 		// ⌘K / Ctrl+K membuka pencarian dari mana pun.
@@ -69,7 +71,7 @@
 />
 
 {#if !store.ready || (store.userID && !store.snap && !store.error)}
-	<div class="center"><span class="spin" aria-label="Memuat"></span></div>
+	<div class="center"><span class="spin" role="status" aria-label="Memuat"></span></div>
 {:else if store.error && !store.snap}
 	<div class="center">
 		<div class="notice error" role="alert">{store.error}</div>
@@ -79,7 +81,10 @@
 		</div>
 	</div>
 {:else if store.snap}
-	<div class="shell">
+	{@const taskID = page.url.searchParams.get('tugas')}
+	<!-- Drawer tugas bersifat modal: isi di belakangnya tidak bisa difokus selama terbuka. -->
+	<div class="shell" inert={!!taskID}>
+		<a class="btn btn-primary skip" href="#konten">Lewati ke konten</a>
 		<aside class:compact>
 			<a href="/app" class="brand" aria-label="Beranda GROUPLY"><img src="/brand.png" alt="" width="36" height="36" />{#if !compact}<span>GROUPLY</span>{/if}</a>
 
@@ -91,11 +96,11 @@
 			<nav aria-label="Navigasi aplikasi">
 				{#each NAV as item (item.href)}
 					{@const on = active(item.href)}
-					<a href={item.href} class="nav" class:on aria-current={on ? 'page' : undefined} title={compact ? item.label : undefined}>
+					<a href={item.href} class="nav" class:on aria-current={on ? 'page' : undefined} title={compact ? item.label : undefined} aria-label={compact ? (item.icon === 'chat_bubble' && unread ? `${item.label}, ${unread} pesan belum dibaca` : item.label) : undefined}>
 						<Icon name={item.icon} size={22} fill={on} />
 						{#if !compact}<span>{item.label}</span>{/if}
 						{#if item.icon === 'chat_bubble' && unread > 0}
-							{#if compact}<i class="dot" aria-label="{unread} pesan belum dibaca"></i>{:else}<b class="badge" aria-label="{unread} pesan belum dibaca">{unread > 99 ? '99+' : unread}</b>{/if}
+							{#if compact}<i class="dot"></i>{:else}<b class="badge" role="img" aria-label="{unread} pesan belum dibaca">{unread > 99 ? '99+' : unread}</b>{/if}
 						{/if}
 					</a>
 				{/each}
@@ -108,23 +113,23 @@
 						<a href="/app/grup/{g.id}" class="group" class:on={page.url.pathname === `/app/grup/${g.id}`}>
 							<span class="gicon" style:background={tint(g.tint)}><Icon name={groupIcon(g.icon)} size={16} /></span>
 							<span class="gname">{g.name}</span>
-							{#if unreadCount(store.snap, g.id)}<i class="dot" aria-label="Ada pesan belum dibaca"></i>{/if}
+							{#if unreadCount(store.snap, g.id)}<i class="dot" role="img" aria-label="Ada pesan belum dibaca"></i>{/if}
 						</a>
 					{/each}
 				</div>
 			{/if}
 
-			<div class="account">
-				{#if menu}
-					<div class="menu" role="menu">
-						<a role="menuitem" class="item" href="/app/profil" onclick={() => (menu = false)}><Icon name="person" size={18} />Profil dan akun</a>
-						<button role="menuitem" class="item" onclick={signOut}><Icon name="logout" size={18} />Keluar</button>
-					</div>
-				{/if}
-				<button class="who" onclick={() => (menu = !menu)} aria-expanded={menu} aria-haspopup="menu">
+			<div class="account" bind:this={account}>
+				<button class="who" onclick={() => (menu = !menu)} aria-expanded={menu} aria-label="Akun {me?.name ?? ''}">
 					<span class="av" style="--s:40px;font-size:13px" style:background={tint(me?.tint)}>{initials(me?.name)}</span>
 					{#if !compact}<span class="name">{me?.name ?? 'Akun'}</span><Icon name="expand_less" size={18} />{/if}
 				</button>
+				{#if menu}
+					<div class="menu">
+						<a class="item" href="/app/profil" onclick={() => (menu = false)}><Icon name="person" size={18} />Profil dan akun</a>
+						<button class="item" onclick={signOut}><Icon name="logout" size={18} />Keluar</button>
+					</div>
+				{/if}
 			</div>
 		</aside>
 
@@ -147,10 +152,9 @@
 				<ThemeToggle />
 			</header>
 			{#if signOutError}<div class="notice error banner" role="alert">{signOutError}</div>{/if}
-			<div class="content">{@render children()}</div>
+			<main id="konten" class="content" tabindex="-1">{@render children()}</main>
 		</div>
 	</div>
-	{@const taskID = page.url.searchParams.get('tugas')}
 	{#if taskID}
 		{#key taskID}<TaskDrawer {taskID} />{/key}
 	{/if}
@@ -169,14 +173,17 @@
 			{/snippet}
 		</Modal>
 	{/if}
-	{#if toastVisible}
-		{#key toast.id}
-			<div class="toast {toast.kind}" role="status">
-				<Icon name={toast.kind === 'err' ? 'error' : toast.kind === 'info' ? 'info' : 'check_circle'} size={20} fill />
-				{toast.text}
-			</div>
-		{/key}
-	{/if}
+	<!-- Wadah status selalu ada supaya pembaca layar mengumumkan isinya; popover menaruh toast di atas dialog. -->
+	<div role="status">
+		{#if toastVisible}
+			{#key toast.id}
+				<div class="toast {toast.kind}" popover="manual" {@attach (el) => el.showPopover()}>
+					<Icon name={toast.kind === 'err' ? 'error' : toast.kind === 'info' ? 'info' : 'check_circle'} size={20} fill />
+					{toast.text}
+				</div>
+			{/key}
+		{/if}
+	</div>
 {/if}
 
 <style>
@@ -196,6 +203,15 @@
 		height: 100dvh;
 		display: flex;
 		overflow: hidden;
+	}
+	.skip {
+		position: fixed;
+		left: 12px;
+		top: 12px;
+		z-index: 50;
+	}
+	.skip:not(:focus) {
+		transform: translateY(-200%);
 	}
 	aside {
 		flex: none;
@@ -225,6 +241,7 @@
 		border-radius: 11px;
 	}
 	.search {
+		flex: none;
 		height: 42px;
 		padding: 0 8px 0 12px;
 		border: none;
@@ -237,6 +254,10 @@
 		font-size: 14px;
 		color: var(--secondary);
 		text-align: left;
+		transition: background 0.15s;
+	}
+	.search:hover {
+		background: var(--chip);
 	}
 	.search span {
 		flex: 1;
@@ -256,6 +277,7 @@
 		color: var(--text2);
 	}
 	nav {
+		flex: none;
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
@@ -317,6 +339,8 @@
 		flex-direction: column;
 		gap: 2px;
 		min-height: 0;
+		/* Banyak grup: daftarnya yang menggulir, akun tetap di bawah. */
+		overflow-y: auto;
 	}
 	.label {
 		padding: 8px 12px 6px;
@@ -327,6 +351,7 @@
 		color: var(--secondary);
 	}
 	.group {
+		flex: none;
 		height: 42px;
 		padding: 0 10px;
 		border-radius: 14px;
@@ -358,6 +383,7 @@
 		text-overflow: ellipsis;
 	}
 	.account {
+		flex: none;
 		position: relative;
 		margin-top: auto;
 	}
@@ -398,6 +424,12 @@
 			0 0 0 1px var(--border);
 		animation: up 0.18s ease both;
 		z-index: 10;
+	}
+	/* Rail ringkas menggulir sendiri dan memotong menu; fixed melepasnya. 78 = padding 18 + avatar 52 + jarak 8. */
+	.compact .menu {
+		position: fixed;
+		left: 12px;
+		bottom: 78px;
 	}
 	.item {
 		width: 100%;
@@ -489,13 +521,13 @@
 		opacity: 0.88;
 	}
 	.action.locked {
-		opacity: 0.55;
+		opacity: 0.7;
 	}
 	.toast {
 		position: fixed;
-		left: 50%;
-		bottom: 28px;
-		z-index: 100;
+		inset: auto auto 28px 50%;
+		margin: 0;
+		border: none;
 		max-width: calc(100% - 32px);
 		transform: translateX(-50%);
 		padding: 12px 18px 12px 14px;
@@ -532,5 +564,18 @@
 		flex: 1;
 		overflow: auto;
 		animation: fade 0.25s ease;
+	}
+	.content:focus-visible {
+		outline: none;
+	}
+	@media (max-width: 640px) {
+		header {
+			padding: 0 12px;
+		}
+		/* Hanya judul halaman ini; tiga tingkat breadcrumb menyusut jadi satu huruf di HP. */
+		.crumbs li:not(.last),
+		.crumbs .last :global(.ms) {
+			display: none;
+		}
 	}
 </style>

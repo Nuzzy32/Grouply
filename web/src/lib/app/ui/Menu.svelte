@@ -9,6 +9,8 @@
 	let root = $state<HTMLElement>();
 	// Item bergembok tetap terlihat dan menjelaskan alasannya saat diklik (aturan desain Soft Future).
 	function pick(item: MenuItem) {
+		// Item ini segera hilang; kembalikan fokus ke tombol pemicu dulu.
+		root?.querySelector('button')?.focus();
 		open = false;
 		if (item.locked) flash(item.locked, 'err');
 		else item.run();
@@ -21,13 +23,13 @@
 />
 
 <span class="wrap" bind:this={root}>
-	<button class="trigger" class:on={open} aria-label={label} title={label} aria-haspopup="menu" aria-expanded={open} onclick={() => (open = !open)}>
+	<button class="trigger" class:on={open} aria-label={label} title={label} aria-expanded={open} onclick={() => (open = !open)}>
 		<Icon name={icon} size={20} />
 	</button>
 	{#if open}
-		<span class="menu" role="menu">
+		<span class="menu">
 			{#each items as item (item.label)}
-				<button role="menuitem" class="item" class:danger={item.danger && !item.locked} class:locked={!!item.locked} onclick={() => pick(item)}>
+				<button class="item" class:danger={item.danger && !item.locked} class:locked={!!item.locked} onclick={() => pick(item)}>
 					<Icon name={item.locked ? 'lock' : item.icon} size={19} />
 					<span class="text"><b>{item.label}</b>{#if item.sub}<small>{item.sub}</small>{/if}</span>
 				</button>
@@ -102,6 +104,6 @@
 		color: var(--danger);
 	}
 	.locked {
-		opacity: 0.6;
+		color: var(--secondary);
 	}
 </style>

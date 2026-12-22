@@ -19,7 +19,8 @@
 	let showPassword = $state(false);
 	let working = $state(false);
 	let error = $state('');
-	let info = $state('');
+	let info = $state(store.notice);
+	store.notice = '';
 
 	store.init();
 	$effect(() => {
@@ -124,6 +125,7 @@
 					placeholder="nama@kampus.ac.id"
 					disabled={mode === 'lupa' && codeSent}
 				/>
+				{#if mode !== 'masuk' && email.trim() && !EMAIL.test(email.trim())}<small>Tulis email lengkap, misalnya nama@kampus.ac.id</small>{/if}
 			</label>
 
 			{#if mode === 'lupa' && codeSent}
@@ -160,7 +162,7 @@
 			{#if mode === 'masuk'}
 				<button type="button" class="btn btn-text" onclick={() => switchMode('lupa')}>Lupa kata sandi?</button>
 			{:else if mode === 'lupa' && codeSent}
-				<button type="button" class="btn btn-text" onclick={() => ((codeSent = false), (info = ''))}>Kirim ulang kode</button>
+				<button type="button" class="btn btn-text" onclick={() => ((codeSent = false), (info = ''), (error = ''))}>Ganti email atau kirim ulang</button>
 			{/if}
 		</form>
 	</main>
@@ -231,7 +233,7 @@
 	}
 	.tabs button {
 		flex: 1;
-		height: 40px;
+		height: 44px;
 		border: none;
 		border-radius: 12px;
 		background: transparent;
@@ -247,6 +249,7 @@
 	}
 	.back {
 		align-self: flex-start;
+		min-height: 44px;
 		border: none;
 		background: none;
 		padding: 4px 0;
@@ -282,10 +285,10 @@
 	}
 	.eye {
 		position: absolute;
-		right: 6px;
-		top: 5px;
-		width: 40px;
-		height: 40px;
+		right: 3px;
+		top: 3px;
+		width: 44px;
+		height: 44px;
 		border: none;
 		border-radius: 50%;
 		background: none;
@@ -306,6 +309,7 @@
 		width: 100%;
 	}
 	.btn-text {
+		min-height: 44px;
 		align-self: center;
 	}
 </style>

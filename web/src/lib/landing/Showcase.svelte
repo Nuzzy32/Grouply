@@ -785,4 +785,15 @@
 		align-self: center;
 		justify-self: start;
 	}
+	@media (max-width: 640px) {
+		.chats,
+		.dim,
+		.tr > span:last-child,
+		.plain .item .chip {
+			display: none;
+		}
+		.tr {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+	}
 </style>

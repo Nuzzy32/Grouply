@@ -60,7 +60,7 @@
 						<span class="line"><b class:unread={unread > 0}>{g.name}</b>{#if last}<small>{activityStamp(new Date(last.createdAt), now)}</small>{/if}</span>
 						<span class="line">
 							<span class="preview" class:unread={unread > 0}>{preview(last)}</span>
-							{#if unread}<span class="badge" aria-label="{unread} pesan belum dibaca">{unread > 99 ? '99+' : unread}</span>{/if}
+							{#if unread}<span class="badge" role="img" aria-label="{unread} pesan belum dibaca">{unread > 99 ? '99+' : unread}</span>{/if}
 						</span>
 					</span>
 				</a>
@@ -125,6 +125,9 @@
 		gap: 8px;
 		color: var(--secondary);
 	}
+	.search:has(input:focus) {
+		box-shadow: inset 0 0 0 2px var(--ink);
+	}
 	.search input {
 		flex: 1;
 		min-width: 0;
@@ -132,7 +135,7 @@
 		outline: none;
 		background: none;
 		font: inherit;
-		font-size: 15px;
+		font-size: 16px;
 		color: var(--ink);
 	}
 	.search button {

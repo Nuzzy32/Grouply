@@ -101,12 +101,7 @@
 	<div class="wrap foot">
 		<span class="brand small"><img src="/brand.png" alt="" width="28" height="28" /><b>GROUPLY</b></span>
 		<span>© 2026 GROUPLY</span>
-		<div class="foot-links">
-			<!-- Belum ada halaman kebijakan publik; draf ada di docs/legal/. -->
-			<a href="#top">Privasi</a>
-			<a href="#top">Ketentuan</a>
-			<a href="#top">Kontak</a>
-		</div>
+		<!-- Tautan Privasi, Ketentuan, dan Kontak menyusul saat halamannya ada; draf di docs/legal/. -->
 	</div>
 </footer>
 
@@ -420,22 +415,5 @@
 	}
 	.brand.small img {
 		border-radius: 9px;
-	}
-	.foot-links {
-		display: flex;
-		gap: 4px;
-		margin-left: auto;
-	}
-	.foot-links a {
-		height: 36px;
-		padding: 0 10px;
-		border-radius: 18px;
-		display: flex;
-		align-items: center;
-		color: var(--text2);
-		transition: background 0.2s;
-	}
-	.foot-links a:hover {
-		background: var(--chip);
 	}
 </style>

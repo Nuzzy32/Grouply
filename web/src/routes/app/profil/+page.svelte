@@ -56,7 +56,6 @@
 		if (confirmText.trim().toUpperCase() !== 'HAPUS') return void (deleteError = 'Ketik HAPUS untuk konfirmasi.');
 		try {
 			await store.deleteAccount();
-			flash('Akun dihapus.', 'info');
 		} catch (e) {
 			const failure = e as Error & { code?: string };
 			deleteError =
@@ -118,7 +117,7 @@
 			<li>Alihkan peran pelaksana/reviewer pada semua tugas yang belum selesai terlebih dahulu, termasuk di proyek arsip. Tidak ada pengalihan otomatis.</li>
 			<li>Jika kamu satu-satunya anggota, grup kehilangan akses anggota dan undangannya dinonaktifkan. Riwayat kerja tetap disimpan tanpa identitas akunmu.</li>
 		</ul>
-		<button class="btn danger" onclick={() => ((confirmText = ''), (deleteError = ''), (deleting = true))}><Icon name="delete" size={19} />Hapus akun</button>
+		<button class="btn btn-danger" onclick={() => ((confirmText = ''), (deleteError = ''), (deleting = true))}><Icon name="delete" size={19} />Hapus akun</button>
 	</section>
 </div>
 
@@ -139,7 +138,7 @@
 		{#if deleteError}<div class="notice error" role="alert">{deleteError}</div>{/if}
 		{#snippet footer()}
 			<button class="btn btn-ghost" disabled={store.busy} onclick={() => (deleting = false)}>Batal</button>
-			<button class="btn danger" disabled={store.busy || !!coordinatorOf.length || !!unfinished.length} onclick={deleteAccount}>
+			<button class="btn btn-danger" disabled={store.busy || !!coordinatorOf.length || !!unfinished.length} onclick={deleteAccount}>
 				{store.busy ? 'Menghapus…' : 'Hapus akun'}
 			</button>
 		{/snippet}
@@ -166,11 +165,12 @@
 	}
 	.hero {
 		flex-direction: row;
+		flex-wrap: wrap;
 		align-items: flex-start;
 		gap: 20px;
 	}
 	.who {
-		flex: 1;
+		flex: 1 1 200px;
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
@@ -252,14 +252,15 @@
 		align-self: flex-start;
 		margin-top: 6px;
 	}
-	.danger {
-		background: var(--danger);
-		color: light-dark(#fff, #1a1b1d);
-	}
 	.notice.warn {
 		display: flex;
 		gap: 8px;
 		align-items: flex-start;
 		background: var(--butter);
+	}
+	@media (max-width: 640px) {
+		.page {
+			padding: 20px 16px 40px;
+		}
 	}
 </style>

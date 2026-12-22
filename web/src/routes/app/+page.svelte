@@ -209,7 +209,7 @@
 	}
 	.duo {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
 		gap: 20px;
 	}
 	.card {
@@ -246,9 +246,13 @@
 		justify-content: center;
 	}
 	.link {
+		flex: none;
 		font-size: 14px;
 		font-weight: 600;
 		color: var(--link);
+		/* Area ketuk lebih tinggi tanpa mengubah tinggi judul. */
+		padding: 13px 0;
+		margin: -13px 0;
 	}
 	.row {
 		display: flex;
@@ -310,6 +314,9 @@
 	}
 	.row .chip {
 		align-self: center;
+		height: 26px;
+		padding: 0 10px;
+		font-size: 12px;
 	}
 	.chip.stale {
 		margin-left: auto;
@@ -397,5 +404,16 @@
 	}
 	.empty .btn {
 		margin-top: 8px;
+	}
+	@media (max-width: 640px) {
+		.page {
+			padding: 20px 16px 40px;
+		}
+		.row {
+			flex-wrap: wrap;
+		}
+		.row .text {
+			flex: 1 1 calc(100% - 64px);
+		}
 	}
 </style>

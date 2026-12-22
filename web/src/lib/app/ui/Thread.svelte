@@ -22,6 +22,12 @@
 	} = $props();
 	let menu = $state('');
 	let moderate = $state<{ message: Message; mode: 'report' | 'block' } | null>(null);
+	function openModeration(e: MouseEvent, message: Message, mode: 'report' | 'block') {
+		// Item menu segera hilang; fokus ke tombol opsi supaya dialog tahu harus kembali ke mana.
+		(e.currentTarget as HTMLElement).closest('.more-wrap')?.querySelector('button')?.focus();
+		moderate = { message, mode };
+		menu = '';
+	}
 	const reported = $derived(new Set(snap.reports.map((r) => r.messageID)));
 
 	const now = new Date();
@@ -99,15 +105,15 @@
 							<div class="bubble" style:border-radius={radius(false, first, last)}>{@render body(m.text)}</div>
 						{/if}
 						<span class="more-wrap">
-							<button class="more" class:open={menu === m.id} aria-label="Opsi pesan" aria-haspopup="menu" aria-expanded={menu === m.id} onclick={() => (menu = menu === m.id ? '' : m.id)}><Icon name="more_horiz" size={18} /></button>
+							<button class="more" class:open={menu === m.id} aria-label="Opsi pesan" aria-expanded={menu === m.id} onclick={() => (menu = menu === m.id ? '' : m.id)}><Icon name="more_horiz" size={18} /></button>
 							{#if menu === m.id}
-								<span class="menu" role="menu">
+								<span class="menu" {@attach (el) => el.scrollIntoView({ block: 'nearest' })}>
 									{#if reported.has(m.id)}
-										<span class="item muted" role="menuitem" aria-disabled="true"><Icon name="flag" size={18} />Sudah kamu laporkan</span>
+										<span class="item muted"><Icon name="flag" size={18} />Sudah kamu laporkan</span>
 									{:else}
-										<button class="item" role="menuitem" onclick={() => ((moderate = { message: m, mode: 'report' }), (menu = ''))}><Icon name="flag" size={18} />Laporkan pesan</button>
+										<button class="item" onclick={(e) => openModeration(e, m, 'report')}><Icon name="flag" size={18} />Laporkan pesan</button>
 									{/if}
-									<button class="item" role="menuitem" onclick={() => ((moderate = { message: m, mode: 'block' }), (menu = ''))}>
+									<button class="item" onclick={(e) => openModeration(e, m, 'block')}>
 										<Icon name="block" size={18} />{blocked.has(m.senderID) ? 'Buka blokir' : 'Blokir'} {userName(snap, m.senderID)}
 									</button>
 								</span>
@@ -131,7 +137,10 @@
 	{/each}
 </div>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && menu && (e.stopPropagation(), (menu = ''))} />
+<svelte:window
+	onclick={(e) => menu && !(e.target as Element).closest('.more-wrap') && (menu = '')}
+	onkeydown={(e) => e.key === 'Escape' && menu && (e.stopPropagation(), (menu = ''))}
+/>
 
 {#if moderate}
 	<Moderation message={moderate.message} mode={moderate.mode} onclose={() => (moderate = null)} />
@@ -285,12 +294,12 @@
 		color: var(--danger);
 	}
 	.bubble-row {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: 4px;
 	}
 	.more-wrap {
-		position: relative;
 		flex: none;
 	}
 	.more {
@@ -316,11 +325,6 @@
 	.more:hover,
 	.more.open {
 		background: var(--chip);
-	}
-	@media (hover: none) {
-		.more {
-			opacity: 1;
-		}
 	}
 	.menu {
 		position: absolute;
@@ -360,6 +364,12 @@
 	}
 	.see {
 		margin-left: auto;
+		border: none;
+		background: none;
+		transition: background 0.15s;
+	}
+	.see:hover {
+		background: var(--muted);
 	}
 	.hidden {
 		padding: 8px 12px;
@@ -378,5 +388,25 @@
 		font-size: 14px;
 		font-weight: 600;
 		color: var(--link);
+	}
+	/* Layar sentuh: area ketuk 44px tanpa menggeser tata letak gelembung. */
+	@media (hover: none) {
+		.more {
+			position: relative;
+			opacity: 1;
+		}
+		.more::after {
+			content: '';
+			position: absolute;
+			inset: -7px;
+		}
+		.retry,
+		.see {
+			min-height: 44px;
+		}
+		.hidden button {
+			padding: 13px 8px;
+			margin: -13px -8px;
+		}
 	}
 </style>

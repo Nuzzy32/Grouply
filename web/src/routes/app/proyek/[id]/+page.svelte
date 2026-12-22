@@ -279,7 +279,7 @@
 			<div class="card info">
 				<div class="info-head">
 					<a class="group" href="/app/grup/{group.id}">
-						<span class="gicon" style:background={tint(group.tint)}><Icon name={groupIcon(group.icon)} size={13} /></span>{group.name}
+						<span class="gicon" style:background={tint(group.tint)}><Icon name={groupIcon(group.icon)} size={13} /></span><span class="gname">{group.name}</span>
 					</a>
 					<span class="head-right">
 						<span class="chip p-status" style:background={st.bg}><Icon name={st.icon} size={15} />{st.label}</span>
@@ -455,7 +455,7 @@
 			{#each [['Pelaksana', 'assignee'], ['Reviewer', 'reviewer']] as [label, role] (role)}
 				<div class="field">
 					<span>{label} <em>*</em></span>
-					<div class="people">
+					<div class="people" role="group" aria-label={label}>
 						{#each group.memberIDs as id (id)}
 							{@const on = role === 'assignee' ? assignee === id : reviewer === id}
 							{@const blocked = role === 'reviewer' && assignee === id}
@@ -504,6 +504,7 @@
 	}
 	.banner {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 10px;
 		padding: 10px 10px 10px 16px;
@@ -511,7 +512,7 @@
 		font-size: 14px;
 	}
 	.banner span {
-		flex: 1;
+		flex: 1 1 160px;
 	}
 	.banner-btn {
 		flex: none;
@@ -527,10 +528,14 @@
 		font-size: 13px;
 		font-weight: 600;
 	}
+	.banner-btn:hover:not(.locked) {
+		opacity: 0.88;
+	}
 	.banner-btn.locked {
-		opacity: 0.55;
+		opacity: 0.7;
 	}
 	.head-right {
+		margin-left: auto;
 		display: flex;
 		align-items: center;
 		gap: 8px;
@@ -560,11 +565,13 @@
 	}
 	.info-head {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: 8px;
 	}
 	.group {
+		min-width: 0;
 		height: 32px;
 		padding: 0 6px;
 		margin-left: -6px;
@@ -579,7 +586,14 @@
 	.group:hover {
 		background: var(--muted);
 	}
+	.gname {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 	.gicon {
+		flex: none;
 		width: 20px;
 		height: 20px;
 		border-radius: 7px;
@@ -649,7 +663,7 @@
 	}
 	.contrib-rows {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
 		gap: 14px 28px;
 	}
 	.contrib-row {
@@ -900,6 +914,9 @@
 		font-weight: 600;
 		transition: background 0.15s;
 	}
+	.views button:not(.on):hover {
+		background: var(--border);
+	}
 	.views .on {
 		background: light-dark(var(--surface), #3b3f43);
 		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
@@ -1061,6 +1078,9 @@
 		font-weight: 600;
 		transition: background 0.15s;
 	}
+	.person:not(.on):not(:disabled):hover {
+		background: var(--chip);
+	}
 	.person.on {
 		background: var(--ink);
 		color: var(--on-ink);
@@ -1074,5 +1094,10 @@
 		gap: 8px;
 		align-items: flex-start;
 		background: var(--butter);
+	}
+	@media (max-width: 640px) {
+		.page {
+			padding: 20px 16px 40px;
+		}
 	}
 </style>

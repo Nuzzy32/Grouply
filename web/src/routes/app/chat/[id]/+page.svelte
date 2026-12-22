@@ -94,7 +94,7 @@
 				<b>{group.name}</b>
 				<small>{group.memberIDs.length} anggota · {group.memberIDs.map((id) => userName(snap, id)).join(', ')}</small>
 			</span>
-			<a class="open-group" href="/app/grup/{group.id}"><Icon name="group" size={18} />Buka grup</a>
+			<a class="open-group" href="/app/grup/{group.id}" aria-label="Buka grup" title="Buka grup"><Icon name="group" size={18} /><span>Buka grup</span></a>
 			{#if width >= 1320}
 				<button class="info-toggle" aria-label="Tampilkan atau sembunyikan info grup" aria-pressed={showInfo} title="Info grup" onclick={() => (showInfo = !showInfo)}>
 					<Icon name={showInfo ? 'right_panel_close' : 'right_panel_open'} size={21} />
@@ -104,7 +104,10 @@
 		<div class="scroller" bind:this={scroller}>
 			<div class="inner">
 				{#if messages.length || mine.length}
-					<Thread {snap} {messages} pending={mine} activity="card" onopentask={findTask} />
+					<!-- Per grup, supaya pembaca layar hanya mengumumkan pesan baru, bukan isi grup yang baru dibuka. -->
+					{#key group.id}
+						<div role="log" aria-label="Pesan"><Thread {snap} {messages} pending={mine} activity="card" onopentask={findTask} /></div>
+					{/key}
 				{:else}
 					<div class="start"><b>Belum ada pesan</b><span>Sapa kelompokmu dan mulai diskusi di sini.</span></div>
 				{/if}
@@ -400,5 +403,29 @@
 	.missing b {
 		font-size: 17px;
 		color: var(--ink);
+	}
+	/* HP: ruang header untuk nama grup, tombolnya cukup ikon. */
+	@media (max-width: 640px) {
+		.open-group span,
+		.head > .icon {
+			display: none;
+		}
+		.open-group {
+			width: 44px;
+			height: 44px;
+			padding: 0;
+			border-radius: 50%;
+			justify-content: center;
+		}
+		.head {
+			padding: 0 12px 0 8px;
+			gap: 8px;
+		}
+		.scroller {
+			padding: 8px 16px 16px;
+		}
+		.foot {
+			padding: 12px 16px 16px;
+		}
 	}
 </style>
